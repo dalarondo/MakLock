@@ -86,26 +86,37 @@ final class MenuBarController {
         let symbolName: String
         switch iconState {
         case .idle:
-            symbolName = "lock.open"
+            symbolName = "eye"
         case .active:
-            symbolName = "lock"
+            symbolName = "eye.slash"
         case .locked:
-            symbolName = "lock.fill"
+            symbolName = "eye.slash.fill"
         }
 
         let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "MakLock")
 
         // Add a small badge dot for locked state
         if iconState == .locked, let baseImage = image {
-            let size = NSSize(width: 18, height: 18)
+            // Keep the symbol's own proportions; the eye is wider than it is tall
+            let iconSize = baseImage.size
+            let size = NSSize(width: iconSize.width + 4, height: 18)
             let badged = NSImage(size: size, flipped: false) { rect in
-                baseImage.draw(in: NSRect(x: 0, y: 2, width: 14, height: 14))
+                baseImage.draw(in: NSRect(
+                    x: 0,
+                    y: (rect.height - iconSize.height) / 2,
+                    width: iconSize.width,
+                    height: iconSize.height
+                ))
+                // A badged image can't be a template, so tint it to match the menu bar
+                NSColor.labelColor.setFill()
+                rect.fill(using: .sourceAtop)
                 NSColor.systemOrange.setFill()
-                let dot = NSRect(x: 12, y: 12, width: 6, height: 6)
+                let dot = NSRect(x: rect.width - 6, y: 12, width: 6, height: 6)
                 NSBezierPath(ovalIn: dot).fill()
                 return true
             }
             badged.isTemplate = false
+            badged.cacheMode = .never // redraw when the menu bar switches between light and dark
             button.image = badged
         } else {
             button.image = image

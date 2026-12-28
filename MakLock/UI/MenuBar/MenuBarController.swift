@@ -86,11 +86,11 @@ final class MenuBarController {
         let symbolName: String
         switch iconState {
         case .idle:
-            symbolName = "eye"
-        case .active:
             symbolName = "eye.slash"
+        case .active:
+            symbolName = "eye"
         case .locked:
-            symbolName = "eye.slash.fill"
+            symbolName = "eye.fill"
         }
 
         let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "MakLock")
